@@ -1525,6 +1525,12 @@
       // ==================== 2. BUILT-IN 105+ INDIAN NSE/BSE DIRECTORY ====================
       // Tuple: [ticker, name, exchange, sector, refPrice]
       var RAW_STOCKS = [
+                ['ATHERENERG', 'Ather Energy Ltd', 'NSE', 'Electric Vehicles / Auto', 2002.80],
+        ['OLAELEC', 'Ola Electric Mobility Ltd', 'NSE', 'Electric Vehicles / Auto', 86.40],
+        ['NTPCGREEN', 'NTPC Green Energy Ltd', 'NSE', 'Renewable Energy', 124.50],
+        ['SWIGGY', 'Swiggy Ltd', 'NSE', 'Quick Commerce & FoodTech', 498.00],
+        ['HYUNDAI', 'Hyundai Motor India Ltd', 'NSE', 'Passenger Vehicles', 1845.00],
+        ['BAJAJHFL', 'Bajaj Housing Finance Ltd', 'NSE', 'Housing Finance', 136.80],
         ['RVNL', 'Rail Vikas Nigam Ltd', 'NSE', 'Railways & Infra', 442.50],
         ['SUZLON', 'Suzlon Energy Ltd', 'NSE', 'Renewable Energy', 64.80],
         ['KPITTECH', 'KPIT Technologies Ltd', 'NSE', 'Auto ER&D / IT', 1420.00],
@@ -2172,31 +2178,82 @@
         }
       }
 
+      function fetchViaProxyRace(targetUrl, timeoutMs) {
+        var proxies = [
+          'https://corsproxy.io/?' + encodeURIComponent(targetUrl),
+          'https://api.allorigins.win/raw?url=' + encodeURIComponent(targetUrl),
+          'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(targetUrl)
+        ];
+
+        return new Promise(function (resolve, reject) {
+          var settled = false;
+          var failedCount = 0;
+          var controllers = [];
+
+          var timer = setTimeout(function () {
+            if (!settled) {
+              settled = true;
+              controllers.forEach(function (c) { try { c.abort(); } catch (e) {} });
+              reject(new Error('Timeout'));
+            }
+          }, timeoutMs || 5000);
+
+          proxies.forEach(function (pUrl) {
+            var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+            if (ctrl) controllers.push(ctrl);
+
+            fetch(pUrl, ctrl ? { signal: ctrl.signal } : {})
+              .then(function (res) {
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                return res.json();
+              })
+              .then(function (data) {
+                if (!settled && data && (data.quotes || data.chart)) {
+                  settled = true;
+                  clearTimeout(timer);
+                  controllers.forEach(function (c) { try { c.abort(); } catch (e) {} });
+                  resolve(data);
+                } else {
+                  throw new Error('Empty payload');
+                }
+              })
+              .catch(function () {
+                failedCount++;
+                if (!settled && failedCount >= proxies.length) {
+                  settled = true;
+                  clearTimeout(timer);
+                  reject(new Error('All proxies failed'));
+                }
+              });
+          });
+        });
+      }
+
+      function fetchLiveQuoteForSymbol(yahooSym) {
+        var target = 'https://query1.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(yahooSym) + '?interval=1d&range=5d';
+        return fetchViaProxyRace(target, 4500).then(function (json) {
+          var res = json && json.chart && json.chart.result && json.chart.result[0];
+          var meta = res && res.meta;
+          if (meta && meta.regularMarketPrice > 0) {
+            return {
+              price: Number(meta.regularMarketPrice.toFixed(2)),
+              prevClose: Number((meta.chartPreviousClose || meta.previousClose || meta.regularMarketPrice).toFixed(2)),
+              exchange: (meta.exchangeName === 'BSE' || yahooSym.endsWith('.BO')) ? 'BSE' : 'NSE',
+              longName: meta.longName || meta.shortName || ''
+            };
+          }
+          return null;
+        });
+      }
+
       function fetchRemoteStocks(query, existingMatches) {
         var statusEl = document.getElementById('web-search-status');
-        if (searchAbortCtrl) {
-          try { searchAbortCtrl.abort(); } catch (e) {}
-        }
+        var url = 'https://query1.finance.yahoo.com/v1/finance/search?q=' + encodeURIComponent(query) + '&quotesCount=12&newsCount=0';
 
-        var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-        searchAbortCtrl = controller;
-        var timeoutId = setTimeout(function () {
-          if (controller) {
-            try { controller.abort(); } catch (e) {}
-          }
-        }, 2500);
-
-        var url = 'https://query1.finance.yahoo.com/v1/finance/search?q=' + encodeURIComponent(query) + '&quotesCount=8&newsCount=0';
-        var proxiedUrl = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(url);
-
-        fetch(proxiedUrl, controller ? { signal: controller.signal } : {})
-          .then(function (res) {
-            clearTimeout(timeoutId);
-            if (!res.ok) throw new Error('HTTP ' + res.status);
-            return res.json();
-          })
+        fetchViaProxyRace(url, 4500)
           .then(function (data) {
-            statusEl.textContent = '';
+            statusEl.textContent = 'Live NSE/BSE results';
+            setTimeout(function () { if (statusEl.textContent === 'Live NSE/BSE results') statusEl.textContent = ''; }, 2000);
             var quotes = (data && Array.isArray(data.quotes)) ? data.quotes : [];
             var seen = {};
             var merged = existingMatches.slice();
@@ -2215,19 +2272,19 @@
                 ticker: cleanTicker,
                 name: qt.longname || qt.shortname || cleanTicker,
                 exchange: isBO ? 'BSE' : 'NSE',
-                sector: qt.sector || 'Listed Equity',
+                sector: qt.sector || qt.industry || 'Listed Equity',
                 refPrice: 0,
-                yahooSymbol: sym
+                yahooSymbol: sym,
+                isLiveMatch: true
               });
             });
 
             var currentVal = (document.getElementById('add-stock-search').value || '').trim();
             if (currentVal.toLowerCase() === query.toLowerCase()) {
-              renderSearchDropdown(merged.slice(0, 14), currentVal);
+              renderSearchDropdown(merged.slice(0, 15), currentVal);
             }
           })
           .catch(function () {
-            clearTimeout(timeoutId);
             statusEl.textContent = '';
           });
       }
@@ -2235,7 +2292,7 @@
       function renderSearchDropdown(items, rawQuery) {
         var dropdown = document.getElementById('add-stock-dropdown');
         var html = items.map(function (item, idx) {
-          var priceTag = item.refPrice > 0 ? ('₹' + formatINR(item.refPrice)) : 'Enter Price';
+          var priceTag = item.refPrice > 0 ? ('₹' + formatINR(item.refPrice)) : 'Fetch Live Price';
           return '<button type="button" class="autocomplete-item" data-action="pick-stock-result" data-idx="' + idx + '">' +
             '<div style="min-width:0;">' +
               '<div style="display:flex;align-items:center;gap:6px;">' +
@@ -2249,7 +2306,6 @@
           '</button>';
         }).join('');
 
-        // Always provide one-tap Custom Stock fallback at the bottom
         html += '<button type="button" class="autocomplete-item" style="background:#f8fafc;" data-action="pick-custom-stock">' +
           '<span style="font-size:12px;font-weight:800;color:var(--green);">+ Add "' + escapeHtml(rawQuery) + '" as Custom Stock</span>' +
           '<span style="font-size:11px;color:var(--text-muted);">Manual Entry</span>' +
@@ -2266,7 +2322,9 @@
         document.getElementById('add-ticker').value = item.ticker;
         document.getElementById('add-exchange').value = item.exchange || 'NSE';
         document.getElementById('add-sector').value = item.sector || 'Listed Equity';
-        document.getElementById('add-yahoo-sym').value = item.yahooSymbol || (item.ticker + '.NS');
+        var ySym = item.yahooSymbol || (item.ticker + (item.exchange === 'BSE' ? '.BO' : '.NS'));
+        document.getElementById('add-yahoo-sym').value = ySym;
+
         if (item.refPrice > 0) {
           document.getElementById('add-price').value = item.refPrice;
           document.getElementById('add-prev-close').value = item.refPrice;
@@ -2274,36 +2332,50 @@
           document.getElementById('add-price').value = '';
           document.getElementById('add-prev-close').value = '';
         }
+
         document.getElementById('add-stock-dropdown').classList.add('hidden');
-        showToast('Selected ' + item.ticker + ' (' + item.exchange + ')');
+        var statusEl = document.getElementById('web-search-status');
+        statusEl.textContent = 'Fetching live quote...';
+
+        // Always fetch live quote from internet upon selection (trying .NS first, then .BO fallback)
+        fetchLiveQuoteForSymbol(ySym)
+          .catch(function () {
+            if (ySym.endsWith('.NS')) {
+              return fetchLiveQuoteForSymbol(item.ticker + '.BO');
+            }
+            return null;
+          })
+          .then(function (quote) {
+            statusEl.textContent = '';
+            if (quote && quote.price > 0) {
+              document.getElementById('add-price').value = quote.price;
+              document.getElementById('add-prev-close').value = quote.prevClose;
+              if (quote.longName) document.getElementById('add-comp-name').value = quote.longName;
+              showToast('Live price fetched for ' + item.ticker + ': ₹' + formatINR(quote.price));
+            } else if (item.refPrice > 0) {
+              showToast('Selected ' + item.ticker + ' (Reference price filled)');
+            } else {
+              showToast('Selected ' + item.ticker + ' — enter current share price');
+            }
+          });
       }
 
       function syncLiveWatchlistPrices() {
         if (state.companies.length === 0) return;
-        showToast('Syncing live quotes...');
+        showToast('Syncing live NSE/BSE prices...');
         var updatedCount = 0;
 
         var requests = state.companies.map(function (comp) {
           var sym = comp.yahooSymbol || (comp.ticker + (comp.exchange === 'BSE' ? '.BO' : '.NS'));
-          var target = 'https://query1.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(sym) + '?interval=1d&range=1d';
-          var proxy = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(target);
-
-          var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-          var timer = setTimeout(function () {
-            if (ctrl) { try { ctrl.abort(); } catch (e) {} }
-          }, 3000);
-
-          return fetch(proxy, ctrl ? { signal: ctrl.signal } : {})
-            .then(function (r) { clearTimeout(timer); return r.json(); })
-            .then(function (json) {
-              var meta = json && json.chart && json.chart.result && json.chart.result[0] && json.chart.result[0].meta;
-              if (meta && meta.regularMarketPrice > 0) {
-                comp.prevClose = meta.chartPreviousClose || comp.currentPrice;
-                comp.currentPrice = Number(meta.regularMarketPrice.toFixed(2));
+          return fetchLiveQuoteForSymbol(sym)
+            .catch(function () { return null; })
+            .then(function (quote) {
+              if (quote && quote.price > 0) {
+                comp.prevClose = quote.prevClose || comp.currentPrice;
+                comp.currentPrice = quote.price;
                 updatedCount++;
               }
-            })
-            .catch(function () { clearTimeout(timer); });
+            });
         });
 
         Promise.all(requests).then(function () {
@@ -2312,7 +2384,7 @@
           if (updatedCount > 0) {
             showToast('Updated live prices for ' + updatedCount + ' stock(s).');
           } else {
-            showToast('Market feed offline in sandbox — tap pencil icon on any card to edit price.');
+            showToast('Could not reach market server — check internet or tap pencil icon to edit.');
           }
         });
       }
