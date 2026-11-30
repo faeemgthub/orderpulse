@@ -1,0 +1,19 @@
+{
+  "name": "OrderPulse — Listed Stock & Order Book Tracker",
+  "short_name": "OrderPulse",
+  "description": "Track Indian NSE/BSE listed companies, orders received vs executed, health scorecards, and one-click reports.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "./icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
