@@ -1025,7 +1025,7 @@
         <div>
           <div class="brand-title-row">
             <span class="brand-title">OrderPulse</span>
-            <span class="badge-nse">NSE / BSE</span>
+            <span class="badge-nse">NSE / BSE • v7</span>
           </div>
           <div class="brand-sub">Order Book, Health Score & Report Tracker</div>
         </div>
@@ -1236,7 +1236,7 @@
       <div class="modal-header">
         <div>
           <div class="modal-title">Add Listed Company</div>
-          <div class="modal-subtitle">Search 105+ Indian NSE/BSE stocks instantly or add custom</div>
+          <div class="modal-subtitle">Search 200+ NSE/BSE stocks (incl. Ather Energy) + live internet lookup</div>
         </div>
         <button type="button" class="icon-btn-mini" data-action="close-modal" data-modal="modal-add-stock" aria-label="Close">✕</button>
       </div>
@@ -1525,7 +1525,96 @@
       // ==================== 2. BUILT-IN 105+ INDIAN NSE/BSE DIRECTORY ====================
       // Tuple: [ticker, name, exchange, sector, refPrice]
       var RAW_STOCKS = [
-                ['ATHERENERG', 'Ather Energy Ltd', 'NSE', 'Electric Vehicles / Auto', 2002.80],
+                ['ATHERENERG', 'Ather Energy Ltd', 'NSE', 'Electric Vehicles / Auto', 1957.00],
+        ['EICHERMOT', 'Eicher Motors Ltd', 'NSE', 'Two-Wheelers & Commercial Vehicles', 8010.00],
+        ['HEROMOTOCO', 'Hero MotoCorp Ltd', 'NSE', 'Two-Wheelers & EVs', 5567.85],
+        ['ASHOKLEY', 'Ashok Leyland Ltd', 'NSE', 'Commercial Vehicles & Defence', 224.50],
+        ['ESCORTS', 'Escorts Kubota Ltd', 'NSE', 'Tractors & Construction Equip', 3640.00],
+        ['MOTHERSON', 'Samvardhana Motherson International', 'NSE', 'Auto Components & Wiring', 164.80],
+        ['BOSCHLTD', 'Bosch Ltd', 'NSE', 'Auto Tech & Mobility', 35400.00],
+        ['EXIDEIND', 'Exide Industries Ltd', 'NSE', 'EV Batteries & Storage', 452.00],
+        ['ARE&M', 'Amara Raja Energy & Mobility Ltd', 'NSE', 'EV Batteries & Power', 1290.00],
+        ['KPIL', 'Kalpataru Projects International Ltd', 'NSE', 'Power & Infra EPC', 1248.00],
+        ['ADANIENT', 'Adani Enterprises Ltd', 'NSE', 'New Energy, Airports & Infra', 2480.00],
+        ['ADANIPORTS', 'Adani Ports and SEZ Ltd', 'NSE', 'Ports & Logistics', 1245.00],
+        ['JSWINFRA', 'JSW Infrastructure Ltd', 'NSE', 'Ports & Marine Terminals', 318.00],
+        ['CONCOR', 'Container Corporation of India Ltd', 'NSE', 'Rail Logistics & Terminals', 812.00],
+        ['GMRINFRA', 'GMR Airports Infrastructure Ltd', 'NSE', 'Airports & Infra', 84.50],
+        ['MANINFRA', 'Man Infraconstruction Ltd', 'NSE', 'Ports & Real Estate EPC', 218.00],
+        ['ITDCEM', 'ITD Cementation India Ltd', 'NSE', 'Marine & Metro EPC', 542.00],
+        ['CAPACITE', 'Capacite Infraprojects Ltd', 'NSE', 'High-Rise Building EPC', 398.00],
+        ['PSPPROJECT', 'PSP Projects Ltd', 'NSE', 'Industrial & Civil EPC', 645.00],
+        ['ASHOKA', 'Ashoka Buildcon Ltd', 'NSE', 'Highways & Power T&D', 248.00],
+        ['WELENT', 'Welspun Enterprises Ltd', 'NSE', 'Water & Road BOT/HAM', 562.00],
+        ['WELCORP', 'Welspun Corp Ltd', 'NSE', 'Line Pipes & Water Infra', 785.00],
+        ['JINDALSAW', 'Jindal SAW Ltd', 'NSE', 'Ductile Iron & SAW Pipes', 312.00],
+        ['RATNAMANI', 'Ratnamani Metals & Tubes Ltd', 'NSE', 'Stainless & Carbon Tubes', 3480.00],
+        ['APLAPOLLO', 'APL Apollo Tubes Ltd', 'NSE', 'Structural Steel Tubes', 1540.00],
+        ['ELECON', 'Elecon Engineering Company Ltd', 'NSE', 'Industrial Gears & Material Handling', 612.00],
+        ['ACTIONCONST', 'Action Construction Equipment Ltd', 'NSE', 'Cranes & Material Handling', 1420.00],
+        ['SCHAEFFLER', 'Schaeffler India Ltd', 'NSE', 'Bearings & Motion Tech', 3580.00],
+        ['TIMKEN', 'Timken India Ltd', 'NSE', 'Bearings & Rail Components', 3290.00],
+        ['SKFINDIA', 'SKF India Ltd', 'NSE', 'Industrial Bearings', 4980.00],
+        ['GRINDWELL', 'Grindwell Norton Ltd', 'NSE', 'Abrasives & Ceramics', 2140.00],
+        ['CARBORUNIV', 'Carborundum Universal Ltd', 'NSE', 'Industrial Ceramics & Abrasives', 1390.00],
+        ['ASTRAMICRO', 'Astra Microwave Products Ltd', 'NSE', 'Defence RF & Radar Systems', 812.00],
+        ['AVANTEL', 'Avantel Ltd', 'NSE', 'Satcom & Defence Electronics', 164.50],
+        ['APOLLO', 'Apollo Micro Systems Ltd', 'NSE', 'Defence Avionics & Missiles', 118.40],
+        ['IDEAFORGE', 'ideaForge Technology Ltd', 'NSE', 'Defence & Enterprise Drones', 645.00],
+        ['UNIMECH', 'Unimech Aerospace and Manufacturing', 'NSE', 'Aero & Nuclear Tooling', 1380.00],
+        ['DYNAMATECH', 'Dynamatic Technologies Ltd', 'NSE', 'Aerospace Structures', 8120.00],
+        ['PTCIL', 'PTC Industries Ltd', 'NSE', 'Aerospace Titanium Castings', 14200.00],
+        ['GENUSPOWER', 'Genus Power Infrastructures Ltd', 'NSE', 'Smart Meters & Grid', 412.00],
+        ['HPL', 'HPL Electric & Power Ltd', 'NSE', 'Smart Meters & Switchgear', 548.00],
+        ['SCHNEIDER', 'Schneider Electric Infrastructure', 'NSE', 'Grid Automation & Transformers', 785.00],
+        ['GEPIL', 'GE Power India Ltd', 'NSE', 'Power Generation Equipment', 392.00],
+        ['GVT&D', 'GE Vernova T&D India Ltd', 'NSE', 'High-Voltage Grid Equipment', 1890.00],
+        ['INSOLATION', 'Insolation Energy Ltd', 'BSE', 'Solar PV Modules', 345.00],
+        ['SOLEMS', 'Solex Energy Ltd', 'NSE', 'Solar PV Manufacturing', 1290.00],
+        ['VIKRAMSOLR', 'Vikram Solar Ltd', 'NSE', 'Solar PV & EPC', 385.00],
+        ['WEBELSOLAR', 'Websol Energy System Ltd', 'NSE', 'Solar Cells & Modules', 1340.00],
+        ['BORORENEW', 'Borosil Renewables Ltd', 'NSE', 'Solar Glass Manufacturing', 512.00],
+        ['PGEL', 'PG Electroplast Ltd', 'NSE', 'Consumer Electronics EMS', 745.00],
+        ['AVALON', 'Avalon Technologies Ltd', 'NSE', 'Box-Build Electronics EMS', 792.00],
+        ['NETWEB', 'Netweb Technologies India Ltd', 'NSE', 'AI Supercomputing & Servers', 2780.00],
+        ['E2E', 'E2E Networks Ltd', 'NSE', 'AI Cloud Infrastructure', 3890.00],
+        ['MOSCHIP', 'Moschip Technologies Ltd', 'NSE', 'Semiconductor Design', 224.00],
+        ['RIR', 'RIR Power Electronics Ltd', 'BSE', 'SiC Power Semiconductors', 2840.00],
+        ['RAILTEL', 'RailTel Corporation of India Ltd', 'NSE', 'Rail Telecom & Data Centers', 418.00],
+        ['ITI', 'ITI Ltd', 'NSE', 'Telecom & Defence Mfg', 312.00],
+        ['TATACOMM', 'Tata Communications Ltd', 'NSE', 'Global Digital Fabric', 1785.00],
+        ['BHARTIARTL', 'Bharti Airtel Ltd', 'NSE', 'Telecom & Digital Services', 1640.00],
+        ['INDHOTEL', 'Indian Hotels Company Ltd', 'NSE', 'Hospitality & Hotels', 792.00],
+        ['APOLLOHOSP', 'Apollo Hospitals Enterprise Ltd', 'NSE', 'Healthcare & Hospitals', 6940.00],
+        ['MAXHEALTH', 'Max Healthcare Institute Ltd', 'NSE', 'Healthcare & Hospitals', 1085.00],
+        ['FORTIS', 'Fortis Healthcare Ltd', 'NSE', 'Healthcare & Diagnostics', 678.00],
+        ['DRREDDY', 'Dr. Reddys Laboratories Ltd', 'NSE', 'Pharmaceuticals', 1245.00],
+        ['DIVISLAB', 'Divis Laboratories Ltd', 'NSE', 'API & Custom Synthesis', 5980.00],
+        ['LUPIN', 'Lupin Ltd', 'NSE', 'Pharmaceuticals', 2085.00],
+        ['AUROPHARMA', 'Aurobindo Pharma Ltd', 'NSE', 'Pharmaceuticals', 1265.00],
+        ['LAURUSLABS', 'Laurus Labs Ltd', 'NSE', 'CDMO & API Pharma', 542.00],
+        ['PIIND', 'PI Industries Ltd', 'NSE', 'Agri Sciences & CSM', 4120.00],
+        ['SRF', 'SRF Ltd', 'NSE', 'Specialty Chemicals & Fluorochemicals', 2340.00],
+        ['DEEPAKNTR', 'Deepak Nitrite Ltd', 'NSE', 'Chemical Intermediates', 2680.00],
+        ['NAVINFLUOR', 'Navin Fluorine International Ltd', 'NSE', 'Specialty Fluorochemicals', 3490.00],
+        ['PIDILITIND', 'Pidilite Industries Ltd', 'NSE', 'Adhesives & Construction Chem', 3120.00],
+        ['ASIANPAINT', 'Asian Paints Ltd', 'NSE', 'Paints & Home Decor', 2480.00],
+        ['ASTRAL', 'Astral Ltd', 'NSE', 'CPVC Pipes & Adhesives', 1790.00],
+        ['SUPREMEIND', 'Supreme Industries Ltd', 'NSE', 'Plastic Piping Systems', 4680.00],
+        ['BLUESTARCO', 'Blue Star Ltd', 'NSE', 'Commercial HVAC & Cooling', 1940.00],
+        ['VOLTAS', 'Voltas Ltd', 'NSE', 'HVAC & MEP Projects', 1720.00],
+        ['KOTAKBANK', 'Kotak Mahindra Bank Ltd', 'NSE', 'Private Sector Banking', 1765.00],
+        ['BANKBARODA', 'Bank of Baroda', 'NSE', 'PSU Banking', 248.50],
+        ['PNB', 'Punjab National Bank', 'NSE', 'PSU Banking', 104.80],
+        ['CANBK', 'Canara Bank', 'NSE', 'PSU Banking', 102.40],
+        ['IDFCFIRSTB', 'IDFC First Bank Ltd', 'NSE', 'Private Sector Banking', 64.80],
+        ['CHOLAFIN', 'Cholamandalam Investment & Finance', 'NSE', 'Vehicle & Home Finance', 1285.00],
+        ['SHRIRAMFIN', 'Shriram Finance Ltd', 'NSE', 'Commercial Vehicle NBFC', 2980.00],
+        ['JIOFIN', 'Jio Financial Services Ltd', 'NSE', 'Financial Services & AMC', 328.50],
+        ['BSE', 'BSE Ltd', 'NSE', 'Stock Exchange & Clearing', 4052.60],
+        ['CDSL', 'Central Depository Services (India) Ltd', 'NSE', 'Depository Services', 1685.00],
+        ['MCX', 'Multi Commodity Exchange of India Ltd', 'NSE', 'Commodity Exchange', 6240.00],
+        ['ANGELONE', 'Angel One Ltd', 'NSE', 'Retail Broking & Wealth', 2890.00],
         ['OLAELEC', 'Ola Electric Mobility Ltd', 'NSE', 'Electric Vehicles / Auto', 86.40],
         ['NTPCGREEN', 'NTPC Green Energy Ltd', 'NSE', 'Renewable Energy', 124.50],
         ['SWIGGY', 'Swiggy Ltd', 'NSE', 'Quick Commerce & FoodTech', 498.00],
@@ -2180,9 +2269,11 @@
 
       function fetchViaProxyRace(targetUrl, timeoutMs) {
         var proxies = [
+          'https://corsproxy.io/?url=' + encodeURIComponent(targetUrl),
           'https://corsproxy.io/?' + encodeURIComponent(targetUrl),
           'https://api.allorigins.win/raw?url=' + encodeURIComponent(targetUrl),
-          'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(targetUrl)
+          'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(targetUrl),
+          'https://thingproxy.freeboard.io/fetch/' + targetUrl
         ];
 
         return new Promise(function (resolve, reject) {
